@@ -1,0 +1,67 @@
+name: BetterBetterLauncher Debug APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/debug-apk-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: betterbetterlauncher-debug-apk
+  cancel-in-progress: false
+
+jobs:
+  release-debug-apk:
+    name: APK bauen und veröffentlichen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+
+      - name: JDK 17 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK einrichten
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+          log-accepted-android-sdk-licenses: false
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Debug-APK bauen
+        run: ./gradlew :app:assembleDebug
+
+      - name: APK für den Download vorbereiten
+        run: |
+          cp app/build/outputs/apk/debug/*.apk BetterBetterLauncher-debug.apk
+          sha256sum BetterBetterLauncher-debug.apk \
+            > BetterBetterLauncher-debug.apk.sha256
+
+      - name: GitHub-Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: betterbetterlauncher-1.14.0-debug
+          name: BetterBetterLauncher 1.14.0 (Debug)
+          body: |
+            BetterBetterLauncher mit angepasster Gruppenansicht.
+
+            - Gruppierte Apps erscheinen nicht noch einmal in der allgemeinen App-Liste.
+            - Alle Apps bleiben über die Suche auffindbar.
+            - Debug-Version für die direkte Installation, nicht für den Play Store.
+          prerelease: true
+          make_latest: false
+          files: |
+            BetterBetterLauncher-debug.apk
+            BetterBetterLauncher-debug.apk.sha256
