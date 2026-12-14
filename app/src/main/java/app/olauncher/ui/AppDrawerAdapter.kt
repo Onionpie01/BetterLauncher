@@ -176,12 +176,12 @@ class AppDrawerAdapter(
     private val myUserHandle = android.os.Process.myUserHandle()
 
     // appsList   : flat, searchable list of every app (+ a trailing padding row).
-    // folderSections: header + member rows shown above appsList while not searching.
+    // folderSections: header + member rows shown above ungrouped apps while not searching.
     // currentList: what is currently on screen (sections + apps, or filtered apps).
     private var appsList: List<AppModel> = emptyList()
     private var folderSections: List<AppModel> = emptyList()
     private var concealedKeys: Set<String> = emptySet()
-    private var privateGroupKeys: Set<String> = emptySet()
+    private var groupedAppKeys: Set<String> = emptySet()
     private var visibleFolderIdsList: List<String> = emptyList()
     private var visibleFolderIdsSet: Set<String> = emptySet()
     private var groupedMemberKeys: Map<String, List<String>> = emptyMap()
@@ -368,7 +368,9 @@ class AppDrawerAdapter(
                     }
                     add(AppModel.GroupsDivider)
                 }
-                addAll(appsList.filterNot { memberKey(it) in privateGroupKeys })
+                // Group members are already represented in folderSections. Keep them
+                // searchable, but never repeat them in the ungrouped app list.
+                addAll(appsList.filterNot { memberKey(it) in groupedAppKeys })
             }
         } else {
             // Rank matching names by quality, usage, then name.
@@ -471,8 +473,7 @@ class AppDrawerAdapter(
 
     fun updateGroups(folders: List<Folder>, onCommitted: (() -> Unit)? = null) {
         drawerFolders = folders
-        privateGroupKeys = folders.asSequence().filter { it.locked && it.hideAppsWhenLocked }
-            .flatMap { it.apps.asSequence() }.toSet()
+        groupedAppKeys = folders.asSequence().flatMap { it.apps.asSequence() }.toSet()
         concealedKeys = folders.asSequence().filter {
             it.locked && it.hideAppsWhenLocked && !app.olauncher.helper.FolderLock.isUnlocked(it)
         }.flatMap { it.apps.asSequence() }.toSet()
