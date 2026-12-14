@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">BetterLauncher</string>
+    <string name="app_name" translatable="false">BetterBetterLauncher</string>
     <string name="settings_build_version" translatable="false">%1$s %2$s (%3$d) · %4$s</string>
     <string name="layout_positioning">Layout &amp; positioning</string>
     <string name="reorder_items">Reorder items &amp; icons</string>
@@ -280,7 +280,7 @@ To remove, it must be ≤ 2</string>
     <string name="font_sans_serif">Sans Serif</string>
     <string name="font_sans_serif_light">Sans Serif Light</string>
     <string name="font_sans_serif_medium">Sans Serif Medium</string>
-    <string name="font_sans_serif_condensed">Condensed</string>
+    <string name="font_sans_serif_condensed">Sans Serif Condensed</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
     <string name="font_custom">Custom…</string>
@@ -351,7 +351,7 @@ Hiding pinned shortcuts is not allowed</string>
     <string name="discard">Discard changes</string>
     <string name="font_sans_serif_thin">Sans Serif Thin</string>
     <string name="font_sans_serif_black">Sans Serif Black</string>
-    <string name="font_sans_serif_smallcaps">Small Caps</string>
+    <string name="font_sans_serif_smallcaps">Sans Serif Smallcaps</string>
     <string name="font_casual">Casual</string>
     <string name="font_cursive">Cursive</string>
     <string name="dialog_back">Back</string>
