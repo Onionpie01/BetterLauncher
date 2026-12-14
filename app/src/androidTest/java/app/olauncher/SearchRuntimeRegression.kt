@@ -131,6 +131,37 @@ fun runSearchRuntimeRegression(
         folder.hideAppsWhenLocked = false
         check(!app.olauncher.data.Folder.listFromJson(app.olauncher.data.Folder.listToJson(listOf(folder))).single().hideAppsWhenLocked)
     }
+    test("Grouped apps are absent from the flat list but remain searchable") {
+        val clicked = mutableListOf<AppModel>()
+        val folder = app.olauncher.data.Folder("favorites", "Favorites",
+            mutableListOf(camera.appPackage + "|" + camera.user))
+        val padding = AppModel.App("", null, "", "", user = Process.myUserHandle())
+        val groupedCamera = camera.copy(drawerGroupId = folder.id)
+        lateinit var drawer: AppDrawerAdapter
+        onMain {
+            drawer = adapter(clicked)
+            drawer.allowAutoLaunch = false
+            drawer.setAppList(mutableListOf(camera, chrome), listOf(folder))
+        }
+        awaitList(drawer, listOf(
+            AppModel.GroupsSection(false),
+            AppModel.FolderHeader(folder.id, folder.name),
+            groupedCamera,
+            AppModel.GroupsDivider,
+            chrome,
+            padding,
+        ))
+        onMain {
+            check(drawer.currentList.count { it is AppModel.App && it.appPackage == camera.appPackage } == 1)
+            drawer.applyFilter("camera")
+        }
+        awaitList(drawer, listOf(camera))
+        onMain {
+            drawer.applyFilter("")
+            drawer.updateGroups(emptyList())
+        }
+        awaitList(drawer, listOf(camera, chrome, padding))
+    }
     test("Private folder members follow lock state in search and stay inside their group") {
         val clicked = mutableListOf<AppModel>()
         val folder = app.olauncher.data.Folder("private", "Private",
@@ -167,7 +198,7 @@ fun runSearchRuntimeRegression(
             }
             awaitList(drawer, listOf(camera))
             onMain { drawer.applyFilter("") }
-            awaitList(drawer, listOf(AppModel.GroupsSection(false), header(), AppModel.GroupsDivider, camera, chrome, padding))
+            awaitList(drawer, listOf(AppModel.GroupsSection(false), header(), AppModel.GroupsDivider, chrome, padding))
             onMain {
                 folder.hideAppsWhenLocked = true
                 drawer.updateGroups(listOf(folder))
